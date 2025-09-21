@@ -1,0 +1,85 @@
+version: '3.8'
+
+services:
+  mysql:
+    image: mysql:5.7
+    container_name: tibia-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: tibia123
+      MYSQL_DATABASE: tibia
+      MYSQL_USER: tibia
+      MYSQL_PASSWORD: tibia123
+    volumes:
+      - ./database/data:/var/lib/mysql
+      - ./database/schema:/docker-entrypoint-initdb.d
+    ports:
+      - "3306:3306"
+    networks:
+      - tibia-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      timeout: 20s
+      retries: 10
+
+  tfs:
+    build:
+      context: ./docker/tfs
+      dockerfile: Dockerfile
+    container_name: tibia-tfs
+    depends_on:
+      mysql:
+        condition: service_healthy
+    volumes:
+      - ./server:/home/tibia/server
+      - ./config/config.lua:/home/tibia/server/config.lua
+    ports:
+      - "7171:7171"
+      - "7172:7172"
+    networks:
+      - tibia-network
+    restart: unless-stopped
+    command: /home/tibia/server/tfs
+
+  website:
+    build:
+      context: ./docker/website
+      dockerfile: Dockerfile
+    container_name: tibia-website
+    depends_on:
+      - mysql
+    volumes:
+      - ./website:/var/www/html
+      - ./config/gesior-config.php:/var/www/html/config/config.php
+    ports:
+      - "80:80"
+      - "443:443"
+    networks:
+      - tibia-network
+    environment:
+      - MYSQL_HOST=mysql
+      - MYSQL_USER=tibia
+      - MYSQL_PASSWORD=tibia123
+      - MYSQL_DATABASE=tibia
+    restart: unless-stopped
+
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: tibia-phpmyadmin
+    depends_on:
+      - mysql
+    ports:
+      - "8080:80"
+    environment:
+      PMA_HOST: mysql
+      PMA_USER: root
+      PMA_PASSWORD: tibia123
+    networks:
+      - tibia-network
+
+networks:
+  tibia-network:
+    driver: bridge
+
+volumes:
+  mysql-data:
+  server-data:

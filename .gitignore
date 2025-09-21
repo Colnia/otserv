@@ -1,0 +1,59 @@
+# Database files
+database/data/
+*.sql
+!database/schema/*.sql
+
+# Server data (except config)
+server/data/logs/
+server/data/world/
+server/*.log
+
+# Website cache and temp
+website/cache/
+website/temp/
+website/logs/
+website/config/config.php
+
+# Docker volumes
+docker/volumes/
+
+# Backup files
+backups/
+*.tar.gz
+*.zip
+*.bak
+
+# IDE and system files
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# Compiled binaries
+*.exe
+*.dll
+*.so
+*.dylib
+server/tfs
+
+# Temporary files
+*.tmp
+*.temp
+*.log
+*.pid
+
+# Node modules (if any frontend later)
+node_modules/
+
+# Python cache (if any scripts)
+__pycache__/
+*.py[cod]
+*$py.class
